@@ -45,12 +45,10 @@ export const projects: Project[] = [
   },
   {
     id: '05',
-    title: 'Стиль Azzazin',
+    title: 'B2B',
     category: 'Моушн',
-    videoUrl: 'https://pub-1da93a6fafd14fe684660a2ca5bc384a.r2.dev/azazin.mp4',
-    poster: '/posters/azazin.webp',
-    youtubeUrl: 'https://youtu.be/j1yKEDHz4_M?si=f7hcvUsmhQV6syTH&t=899',
-    youtubeLabel: '1,5 млн',
+    videoUrl: 'https://pub-1da93a6fafd14fe684660a2ca5bc384a.r2.dev/altcoin.mp4',
+    poster: '/posters/altcoin.webp',
   },
   {
     id: '06',
