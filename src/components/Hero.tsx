@@ -9,7 +9,7 @@ export default function Hero() {
           <span className="font-display font-[900] uppercase tracking-tighter text-white/[0.035]">EDIT</span>
         </div>
         <div className="hero-content relative z-10 flex w-full flex-col items-center">
-          <p data-reveal data-reveal-delay="60" className="hero-eyebrow mb-4 font-sans uppercase text-white/60">bldrn — видеомонтажёр</p>
+          <p data-reveal data-reveal-delay="60" className="hero-eyebrow mb-4 font-sans uppercase text-white/60">bladerunvfx — видеомонтаж</p>
           <div className="hero-art">
             <h1 data-reveal data-reveal-delay="130" className="hero-title font-display font-[900] uppercase tracking-tighter">МОУШН</h1>
             <div data-reveal data-reveal-delay="220" className="hero-object relative mt-5 flex aspect-square items-center justify-center animate-float">

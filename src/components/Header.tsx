@@ -66,7 +66,7 @@ export default function Header() {
               ${isOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'}`}
           >
             <div className="flex flex-col gap-2.5">
-              <a href="https://t.me/bladerunnnerr" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 h-14 px-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:bg-white/[0.05] hover:border-white/20 transition-colors duration-300">
+              <a href="https://t.me/bladerunvfx" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 h-14 px-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:bg-white/[0.05] hover:border-white/20 transition-colors duration-300">
                 <Send size={16} className="text-[#229ED9]" />
                 <span className="text-[12px] uppercase tracking-wider font-bold text-white">Телеграм</span>
               </a>

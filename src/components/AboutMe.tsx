@@ -11,7 +11,7 @@ export default function AboutMe({ lang = 'RU' }: AboutMeProps) {
   const [copied, setCopied] = useState(false);
 
   const email = 'notbladerunnnerr@gmail.com';
-  const telegram = 'https://t.me/bladerunnnerr';
+  const telegram = 'https://t.me/bladerunvfx';
 
   const handleCopy = async () => {
     try {
