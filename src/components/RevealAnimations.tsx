@@ -19,7 +19,7 @@ export default function RevealAnimations() {
           entries.forEach((entry) => {
             if (entry.isIntersecting) reveal(entry.target);
           });
-        }, { threshold: 0.05, rootMargin: '0px 0px 200px 0px' })
+        }, { threshold: 0.05 })
       : null;
 
     const register = (element: Element) => {

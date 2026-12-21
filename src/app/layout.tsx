@@ -1,43 +1,64 @@
-import React from 'react';
-import type { Metadata, Viewport } from "next";
-import { Unbounded, Manrope } from "next/font/google";
-import "./globals.css";
-import Background from "../components/Background";
-import Footer from "../components/Footer";
-import RevealAnimations from "../components/RevealAnimations";
+import { languageInit } from '../data/i18n';
+import { LanguageProvider } from '../components/Language';
+import type { Viewport } from 'next';
+import '@fontsource-variable/manrope';
+import './globals.css';
+import Background from '../components/Background';
+import Footer from '../components/Footer';
+import RevealAnimations from '../components/RevealAnimations';
 
-const fontDisplay = Unbounded({ 
-  subsets: ["latin", "cyrillic"],
-  variable: '--font-display',
-  weight: ['200', '300', '900']
+import localFont from 'next/font/local';
+
+const display0 = localFont({
+  src: '../../node_modules/@fontsource/oswald/files/oswald-cyrillic-700-normal.woff2',
+  variable: '--display0', weight: '700', style: 'normal',
+  display: 'block', adjustFontFallback: false,
+});
+const display1 = localFont({
+  src: '../../node_modules/@fontsource/oswald/files/oswald-latin-700-normal.woff2',
+  variable: '--display1', weight: '700', style: 'normal',
+  display: 'block', adjustFontFallback: false,
+});
+const mono0 = localFont({
+  src: '../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-cyrillic-500-normal.woff2',
+  variable: '--mono0', weight: '500', style: 'normal',
+  display: 'block', adjustFontFallback: false,
+});
+const mono1 = localFont({
+  src: '../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
+  variable: '--mono1', weight: '500', style: 'normal',
+  display: 'block', adjustFontFallback: false,
+});
+const accent0 = localFont({
+  src: '../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-cyrillic-500-italic.woff2',
+  variable: '--accent0', weight: '500', style: 'italic',
+  display: 'block', adjustFontFallback: false,
+});
+const accent1 = localFont({
+  src: '../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2',
+  variable: '--accent1', weight: '500', style: 'italic',
+  display: 'block', adjustFontFallback: false,
 });
 
-const fontSans = Manrope({ 
-  subsets: ["latin", "cyrillic"],
-  variable: '--font-sans',
-  weight: ['400', '600']
-});
+const fonts = [display0, display1, mono0, mono1, accent0, accent1].map(font => font.variable).join(' ');
+
+export const metadata = { title: 'bldrn case' };
 
 export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  themeColor: '#24392f',
-};
-
-export const metadata: Metadata = {
-  title: "bldrn case",
-  description: "Motion & Post-Production",
+  width: 'device-width', initialScale: 1, themeColor: '#070709',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${fontDisplay.variable} ${fontSans.variable}`}>
-      <body className="bg-[#050505] text-white antialiased font-sans">
+    <html lang="ru" className={fonts} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: languageInit }} /></head>
+      <body>
         <Background />
-        {children}
-        <Footer />
+        <LanguageProvider>
+          {children}
+          <Footer />
+        </LanguageProvider>
         <RevealAnimations />
-        <noscript><style>{'[data-reveal] { opacity: 1 !important; transform: none !important; }'}</style></noscript>
       </body>
     </html>
   );

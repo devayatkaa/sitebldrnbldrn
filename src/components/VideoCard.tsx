@@ -1,84 +1,53 @@
 'use client';
-
+import { useLanguage } from './Language';
+import { useEffect, useRef } from 'react';
+import { Youtube } from 'lucide-react';
 import type { Project } from '../data/projects';
 
+export default function VideoCard({ project }: { project: Project }) {
+  const { t } = useLanguage();
+  const video = useRef<HTMLVideoElement>(null);
+  const title = t.titles[project.title];
+  const linkLabel = t.link(title);
+  const youtubeLabel = project.views ? t.views[project.views] : t.watch;
+  const link = { href: project.youtubeUrl, target: '_blank', rel: 'noopener noreferrer' };
 
-const youtubeIcon = 'https://pub-1da93a6fafd14fe684660a2ca5bc384a.r2.dev/youtube.svg';
+  useEffect(() => {
+    const player = video.current!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    function sync() {
+      if (visible && !document.hidden && !motion.matches) {
+        player.play().catch(() => undefined);
+      } else player.pause();
+    }
+    player.pause();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(player);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
 
-interface VideoCardProps {
-  project: Project;
-}
-
-export default function VideoCard({ project }: VideoCardProps) {
-  const linkLabel = `Смотреть «${project.title}» на YouTube (в новой вкладке)`;
-  const youtubeLabel = project.youtubeLabel ? `${project.youtubeLabel} просмотров` : 'Смотреть на YouTube';
-
-  return (
-    <article className="video-card group flex flex-col gap-4">
-      <div className="video-card-preview relative aspect-video overflow-hidden rounded-[20px] border border-white/10 bg-white/5 md:rounded-[24px]">
-        <video
-          src={project.videoUrl}
-          poster={project.poster || undefined}
-          aria-label={`Превью: ${project.title}`}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover pointer-events-none"
-        />
-        {project.youtubeUrl && (
-          <a
-            href={project.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={linkLabel}
-            className="video-youtube-overlay absolute inset-0 flex items-center justify-center bg-black/[0.08]"
-          >
-            <span className="video-youtube-button flex h-12 w-12 items-center justify-center rounded-full bg-black/40">
-              <img src={youtubeIcon} alt="" width={28} height={20} className="h-5 w-7 object-contain" />
-            </span>
-          </a>
-        )}
-      </div>
-      <div className="video-card-details flex flex-col gap-2.5 px-2 md:px-4">
-        <div className="flex items-center gap-3 text-white/40">
-          <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40 md:text-[11px]">{project.category}</span>
-          <div className="h-px flex-1 bg-white/10" />
-        </div>
-        <div className="video-card-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          {project.youtubeUrl ? (
-            <a
-              href={project.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={linkLabel}
-              className="video-title-link min-w-0"
-            >
-              <h3 className="font-display text-xl font-semibold tracking-tight text-white/90 transition-colors group-hover:text-white md:text-2xl">
-                {project.title}
-              </h3>
-            </a>
-          ) : (
-            <h3 className="font-display text-xl font-semibold tracking-tight text-white/90 transition-colors group-hover:text-white md:text-2xl">
-              {project.title}
-            </h3>
-          )}
-          {project.youtubeUrl && (
-            <a
-              href={project.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${linkLabel}: ${youtubeLabel}`}
-              title={youtubeLabel}
-              className="video-youtube-caption inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-sm text-[11px] font-medium tabular-nums text-white/50 transition-colors hover:text-white"
-            >
-              <img src={youtubeIcon} alt="" width={20} height={15} className="h-4 w-5 object-contain" />
-              <span>{youtubeLabel}</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </article>
-  );
+  return <article className="video-card" data-reveal="video">
+    <div className="video-card-preview">
+      <video ref={video} src={project.videoUrl} poster={project.poster} muted loop playsInline disablePictureInPicture preload="none"
+        aria-label={t.preview + ': ' + title} />
+      {project.youtubeUrl && <a {...link} aria-label={linkLabel} className="video-youtube-overlay"><Youtube size={36}/></a>}
+    </div>
+    <div className="category mono">{t.categories[project.category]}</div>
+    <div className="video-card-heading">
+      <h3>{project.youtubeUrl ? <a {...link} aria-label={linkLabel}>{title}</a> : title}</h3>
+      {project.youtubeUrl && <a {...link} className="video-youtube-caption" aria-label={linkLabel + ': ' + youtubeLabel}>
+        <Youtube size={18}/>{youtubeLabel}
+      </a>}
+    </div>
+  </article>;
 }

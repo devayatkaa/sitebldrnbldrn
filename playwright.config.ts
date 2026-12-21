@@ -9,6 +9,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:3100',
+    locale: 'ru-RU',
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
@@ -24,10 +25,5 @@ export default defineConfig({
     { name: 'android-dpr3', use: { ...devices['Pixel 5'], viewport: { width: 393, height: 873 }, deviceScaleFactor: 3 } },
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: 'npm run start -- --hostname 127.0.0.1 --port 3100',
-    url: 'http://127.0.0.1:3100',
-    reuseExistingServer: false,
-    timeout: 60000,
-  },
+  globalSetup: './tests/serve-export.ts',
 });

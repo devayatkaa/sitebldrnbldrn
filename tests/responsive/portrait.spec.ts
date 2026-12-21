@@ -4,7 +4,6 @@ test('mobile composition survives rotation, browser chrome and longer text', asy
   test.skip(info.project.name === 'desktop', 'Desktop has its own visual reference.');
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('.mobile-cat img').evaluate((img: HTMLImageElement) => img.decode());
   const original = page.viewportSize()!;
   const sizes = [original, { width: original.height, height: original.width }, original,
     { ...original, height: Math.max(300, original.height - 100) }];
@@ -19,27 +18,24 @@ test('mobile composition survives rotation, browser chrome and longer text', asy
       const header = rect('.site-header');
       const eyebrow = rect('.mobile-hero-eyebrow');
       const title = rect('.mobile-motion-title');
-      const cat = rect('.mobile-cat img');
       const caption = rect('.mobile-hero-caption');
       const projects = rect('#projects');
       const errors: string[] = [];
-      if (header.bottom > eyebrow.top || eyebrow.bottom > title.top || title.bottom > cat.top || cat.bottom > caption.top || caption.bottom > projects.top) errors.push('Main content overlaps');
-      if (cat.width < 150 || Math.abs(cat.width / cat.height - 1) > 0.02) errors.push('Cat size or aspect ratio');
-      for (const selector of ['.site-header', '.mobile-motion-title', '.mobile-cat', '.mobile-hero-tagline', '#projects', '.video-card-preview']) {
+      if (header.bottom > eyebrow.top || eyebrow.bottom > title.top || title.bottom > caption.top || caption.bottom > projects.top) errors.push('Main content overlaps');
+      for (const selector of ['.site-header', '.mobile-motion-title', 'h1', '.mobile-hero-tagline', '#projects', '.video-card-preview']) {
         const box = rect(selector);
         if (box.left < -1 || box.right > innerWidth + 1) errors.push(`Overflow: ${selector}`);
       }
-      const art = rect('.mobile-hero-visual');
       const edit = rect('.mobile-edit-background');
       const preview = rect('.video-card-preview');
       const projectGap = preview.top - caption.bottom;
       if (projectGap < 20 || projectGap > 64) errors.push('Hero-to-project spacing is unbalanced');
-      // EDIT is a full-bleed decorative layer, intentionally cropped by the hero.
-      if (edit.width <= art.width) errors.push('EDIT is no longer oversized background typography');
-      if (getComputedStyle(document.querySelector('.mobile-hero')!).overflow !== 'hidden') errors.push('Decorative typography can overflow the page');
-      if (edit.top > title.bottom || edit.bottom < cat.top + cat.height * 0.35) errors.push('EDIT is detached from title/cat composition');
-      const layer = (selector: string) => Number(getComputedStyle(document.querySelector(selector)!).zIndex);
-      if (layer('.mobile-edit-background') >= layer('.mobile-cat') || layer('.mobile-cat') >= layer('.mobile-motion-title')) errors.push('Foreground/backdrop stacking is incorrect');
+      if (edit.top < title.bottom - 0.5 || edit.bottom > caption.top) errors.push('EDIT overlaps adjacent text');
+      if (edit.left < 0 || edit.right > innerWidth) errors.push('EDIT exceeds viewport');
+      const blade = rect('.brand svg');
+      const cell = rect('.brand');
+      if (Math.abs(blade.top + blade.bottom - cell.top - cell.bottom) > 1 ||
+          Math.abs(blade.left + blade.right - cell.left - cell.right) > 1) errors.push('Blade is off center');
       if (getComputedStyle(document.querySelector('.mobile-edit-background')!).scale !== 'none') errors.push('Distorted lettering');
       return errors;
     });
@@ -51,16 +47,8 @@ test('mobile composition survives rotation, browser chrome and longer text', asy
   const caption = (await page.locator('.mobile-hero-caption').boundingBox())!;
   const projects = (await page.locator('#projects').boundingBox())!;
   expect(caption.y + caption.height).toBeLessThanOrEqual(projects.y);
+  await expect(page.locator('.hero img')).toHaveCount(0);
+  expect(await page.locator('.hero').evaluate(el => el.getAnimations({subtree:true}).length)).toBe(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const positions = [];
-  for (const time of [0, 3000]) {
-    await page.locator('.mobile-cat').evaluate((node, currentTime) => {
-      const float = node.getAnimations().find(animation => animation instanceof CSSAnimation && animation.animationName === 'float');
-      if (!float) throw new Error('Cat animation missing');
-      float.pause(); float.currentTime = currentTime;
-    }, time);
-    positions.push({ cat: (await page.locator('.mobile-cat').boundingBox())!, edit: (await page.locator('.mobile-edit-background').boundingBox())! });
-  }
-  expect(Math.abs(positions[0].cat.y - positions[1].cat.y)).toBeGreaterThan(10);
-  expect(Math.abs(positions[0].edit.y - positions[1].edit.y)).toBeLessThan(0.5);
+  await expect.poll(() => page.locator('.spark').evaluate(el => el.getAnimations().length)).toBe(1);
 });

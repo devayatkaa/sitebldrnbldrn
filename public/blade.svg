@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 400">
+ <defs>
+  <linearGradient id="steel" x1="0" x2="1" y1=".1" y2=".55">
+   <stop stop-color="#29292c"/><stop offset=".14" stop-color="#98999a"/><stop offset=".28" stop-color="#434449"/><stop offset=".43" stop-color="#9d9b95"/><stop offset=".56" stop-color="#e1dfd4"/><stop offset=".68" stop-color="#aaa9a4"/><stop offset=".83" stop-color="#45464b"/><stop offset="1" stop-color="#838388"/>
+  </linearGradient>
+  <linearGradient id="edge">
+   <stop stop-color="#f6f1e4"/><stop offset=".24" stop-color="#66676a"/><stop offset=".38" stop-color="#eceade"/><stop offset=".57" stop-color="#a1a1a1"/><stop offset=".89" stop-color="#eee9da"/><stop offset="1" stop-color="#717278"/>
+  </linearGradient>
+  <path id="shape" fill-rule="evenodd" d="M37 9H603V43L584 48V80H614V122H587V160H629V240H587V278H614V320H584V352L603 357V391H37V357L56 352V320H26V278H53V240H11V160H53V122H26V80H56V48L37 43Z
+  M89 189H121L141 166H164L184 189H214L226 177H242L254 189H279L303 159H337L361 189H386L398 177H414L426 189H456L476 166H499L519 189H551V211H519L499 234H476L456 211H426L414 223H398L386 211H361L337 241H303L279 211H254L242 223H226L214 211H184L164 234H141L121 211H89Z"/>
+  <clipPath id="cut"><use xlink:href="#shape" clip-rule="evenodd"/></clipPath>
+  <pattern id="grain" width="245" height="132" patternUnits="userSpaceOnUse">
+   <path d="M0 5H140M44 21H245M8 42H201M100 67H215M24 96H200M10 105H80M0 122H191M4 13L219 16" stroke="#151519" opacity=".34" stroke-width=".65"/>
+   <path d="M2 32H203M65 47H209M33 59H145M53 74H201M13 85H120M50 119H240M60 129H233M1 31L112 29" stroke="#e9e9df" opacity=".45" stroke-width=".7"/>
+  </pattern>
+  <g id="lip">
+   <path d="M37 9H603V34H37Z" fill="url(#edge)"/>
+   <path d="M37 11H603M37 32H603M56 49H584" stroke="#f6f4ea" stroke-width="2"/>
+   <path d="M37 35H603M56 47H584M56 53H584" stroke="#242429" stroke-width="2"/>
+  </g>
+  <g id="engraving" fill="#19191d">
+   <path d="M81 105Q164 103 179 82Q162 101 196 94L221 104L199 113Q165 108 176 129Q161 106 81 105M121 89L156 104L121 120L141 104Z"/>
+   <path d="M104 71Q225 65 197 124T168 101Q162 91 175 95M143 134Q170 153 197 131T230 72M83 112Q153 120 175 69" fill="none" stroke="#19191d" stroke-width="2"/>
+  </g>
+ </defs>
+ <use xlink:href="#shape" y="4" fill="#222226" stroke="#101014" stroke-width="3"/>
+ <use xlink:href="#shape" fill="url(#steel)" stroke="url(#edge)" stroke-width="2"/>
+ <g clip-path="url(#cut)">
+  <path d="M0 0H640V400H0Z" fill="url(#grain)"/>
+  <use xlink:href="#lip"/><use xlink:href="#lip" transform="translate(640 400) rotate(180)"/>
+  <use xlink:href="#engraving"/><use xlink:href="#engraving" transform="translate(640 0) scale(-1 1)"/>
+  <g transform="translate(640 400) rotate(180)"><use xlink:href="#engraving"/><use xlink:href="#engraving" transform="translate(640 0) scale(-1 1)"/></g>
+  <g text-anchor="middle" fill="#19191c" font-family="Georgia,serif" font-weight="bold">
+   <text x="324" y="122" font-size="46" letter-spacing="3">BLDRN</text>
+   <text x="323" y="304" font-size="21" letter-spacing="5">BLADERUN</text>
+   <path d="M320 260Q321 274 342 275Q321 276 320 286Q319 276 298 275Q319 274 320 260"/>
+  </g>
+  <path d="M67 71L124 103M542 272L451 320M232 256L149 333M85 148L173 76M242 91L231 124M481 113L503 157M516 288L303 320" stroke="#eeeae2" opacity=".65"/>
+ </g>
+</svg>

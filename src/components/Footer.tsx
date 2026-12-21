@@ -1,14 +1,26 @@
 'use client';
-import React from 'react';
+import { useLanguage } from './Language';
+import { useState, useEffect } from 'react';
+
+const modes = ['Crimson', 'Chrome', 'Xerox'];
 
 export default function Footer() {
-  return (
-    <footer className="relative z-10 pt-12 pb-[max(3rem,env(safe-area-inset-bottom))] md:py-16">
-      <div data-reveal className="text-center">
-        <span className="text-[12px] font-bold uppercase tracking-[0.4em] text-white/30 select-none">
-          BLADERUNVFX © 2026
-        </span>
-      </div>
-    </footer>
-  );
+  const { t } = useLanguage();
+  const [mode, setMode] = useState(0);
+  function apply(index: number) {
+    document.documentElement.dataset.mode = modes[index];
+    setMode(index);
+  }
+  useEffect(() => {
+    try { apply(Math.max(0, modes.indexOf(localStorage.getItem('bldrn-mode') || ''))); } catch {}
+  }, []);
+  return <footer className="wrap mono">
+    <span>BLADERUNVFX © 2026</span>
+    {mode === 2 && <img className="cat" src="/cat.png" alt={t.cat}/>}
+    <button aria-label={t.theme + modes[mode]} title={modes[mode]} onClick={() => {
+      const next = (mode + 1) % modes.length;
+      apply(next);
+      try { localStorage.setItem('bldrn-mode', modes[next]); } catch {}
+    }}><span className="checker"/></button>
+  </footer>;
 }

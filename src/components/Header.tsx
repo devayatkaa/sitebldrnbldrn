@@ -1,88 +1,121 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Send, Mail, Copy, Check } from 'lucide-react';
+import { LanguageSwitch, useLanguage } from './Language';
+import { useEffect, useRef, useState } from 'react';
+import ContactActions from './ContactActions';
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const email = "notbladerunnnerr@gmail.com";
-
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<'projects' | 'about' | null>(null);
+  const skippingProjects = useRef(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const handleEvents = (e: any) => {
-      if (e.key === 'Escape') setIsOpen(false);
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsOpen(false);
+    const projects = document.getElementById('projects');
+    const about = document.getElementById('about');
+    if (!projects || !about) return;
+
+    const update = () => {
+      const marker = Math.max(74, window.innerHeight * .25);
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const section = window.scrollY <= 1 ? null
+        : atEnd || about.getBoundingClientRect().top <= marker ? 'about'
+        : projects.getBoundingClientRect().top <= marker ? 'projects' : null;
+      if (section === 'projects' && skippingProjects.current) return;
+      setActiveSection(section);
     };
-    document.addEventListener('pointerdown', handleEvents);
-    document.addEventListener('keydown', handleEvents);
+
+    // Skip the intervening gallery when moving directly between the hero and bio.
+    // Recheck after scrolling stops, including when a gesture interrupts the jump.
+    let settled: number;
+    function onScroll() {
+      update();
+      if (!skippingProjects.current) return;
+      clearTimeout(settled);
+      settled = window.setTimeout(() => {
+        skippingProjects.current = false;
+        update();
+      }, 120);
+    }
+    const resize = new ResizeObserver(update);
+    resize.observe(projects);
+    resize.observe(about);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', update);
+    update();
     return () => {
-      document.removeEventListener('pointerdown', handleEvents);
-      document.removeEventListener('keydown', handleEvents);
+      clearTimeout(settled);
+      resize.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', update);
     };
   }, []);
 
-  const handleCopy = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigator.clipboard.writeText(email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  function scramble() {
+    if (!matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) return;
+    const word = t.contact;
+    let index = 0;
+    clearInterval(timer.current);
+    timer.current = window.setInterval(() => {
+      index++;
+      if (label.current) label.current.textContent = word.slice(0,index) + '01+/×—#'.slice(index-1,word.length-1);
+      if (index >= word.length) clearInterval(timer.current);
+    }, 26);
+  }
 
+  useEffect(() => {
+    clearInterval(timer.current);
+    if (label.current) label.current.textContent = t.contact;
+  }, [t.contact]);
 
-  return (
-    <header className="site-header fixed left-0 w-full z-[150] px-4 md:px-12 lg:px-24 pointer-events-none">
-      <div className="max-w-[1600px] mx-auto flex items-center justify-between relative" ref={dropdownRef}>
-        
-        {/* Логотип */}
-        <button 
-          type="button"
-          onClick={scrollToTop}
-          className="header-enter surface-control pointer-events-auto rounded-full px-5 md:px-9 h-12 md:h-14 flex items-center justify-center transition-colors duration-300 ease-out cursor-pointer"
-        >
-          <span className="text-sm md:text-lg font-bold tracking-[0.2em] md:tracking-[0.3em] uppercase text-white select-none">
-            BLDRN
-          </span>
-        </button>
+  useEffect(() => {
+    function close(e: Event) {
+      if (!menu.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && trigger.current?.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        trigger.current.focus();
+      }
+    }
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
+    document.addEventListener('keydown', escape);
+    return () => {
+      clearInterval(timer.current);
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
+      document.removeEventListener('keydown', escape);
+    };
+  }, []);
 
-        {/* Контакты */}
-        <div className="relative pointer-events-auto">
-          <button 
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-expanded={isOpen}
-            className={`header-enter header-enter-delayed surface-control rounded-full px-5 md:px-10 h-12 md:h-14 flex items-center justify-center gap-3 md:gap-4 uppercase text-[11px] md:text-[12px] tracking-[0.15em] font-medium
-              ${isOpen ? 'text-white' : 'text-white/85'}
-              transition-colors duration-300 ease-out`}
-          >
-            Контакты
-            <ChevronDown size={14} className={`transition-transform duration-500 ${isOpen ? 'rotate-180' : 'opacity-40'}`} />
-          </button>
-
-          <div 
-            inert={!isOpen ? true : undefined}
-            className={`surface-panel contact-dropdown absolute top-[60px] md:top-[72px] right-0 w-64 md:w-72 rounded-[24px] p-4 md:p-6 origin-top-right transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-              ${isOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'}`}
-          >
-            <div className="flex flex-col gap-2.5">
-              <a href="https://t.me/bladerunvfx" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 h-14 px-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:bg-white/[0.05] hover:border-white/20 transition-colors duration-300">
-                <Send size={16} className="text-[#229ED9]" />
-                <span className="text-[12px] uppercase tracking-wider font-bold text-white">Телеграм</span>
-              </a>
-              <div className="flex gap-2.5">
-                <a href={`mailto:${email}`} className="flex-grow flex items-center gap-4 h-14 px-5 rounded-2xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.08] text-white transition-all duration-300">
-                  <Mail size={16} />
-                  <span className="text-[12px] uppercase tracking-wider font-bold">Почта</span>
-                </a>
-                <button onClick={handleCopy} aria-label={copied ? 'Email скопирован' : 'Скопировать email'} className="w-14 h-14 flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.08] text-white/40 hover:text-white transition-colors duration-300">
-                  {copied ? <Check size={16} className="text-green-400" /> : <Copy size={16} />}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
+  return <header className="site-header">
+    <button className="header-enter brand" aria-label="BLDRN" title={t.top} onClick={() => {
+      skippingProjects.current = activeSection === 'about';
+      window.scrollTo({top:0});
+    }}>
+      <svg viewBox="0 0 40 24" width="36" aria-hidden="true">
+        <path fill="currentColor" fillRule="evenodd" d="M2 0H38V4H35V8H40V16H35V20H38V24H2V20H5V16H0V8H5V4H2ZM6 11H11L13 9L15 11H17L20 8L23 11H25L27 9L29 11H34V13H29L27 15L25 13H23L20 16L17 13H15L13 15L11 13H6Z"/>
+      </svg>
+    </button>
+    <nav className="mono" aria-label={t.nav}>
+      <a href="#projects" aria-current={activeSection === 'projects' ? 'location' : undefined}
+        onClick={() => { skippingProjects.current = false; }}>{t.portfolio}</a>
+      <a href="#about" aria-current={activeSection === 'about' ? 'location' : undefined}
+        onClick={event => {
+          skippingProjects.current = activeSection === null && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+        }}>{t.about}</a>
+    </nav>
+    <LanguageSwitch/>
+    <div className="menu" ref={menu}>
+      <button ref={trigger} className="header-enter mono" onMouseEnter={scramble} onClick={() => setOpen(!open)}
+        aria-expanded={open} aria-label={t.contact} aria-controls="contact-links">
+        <span ref={label}>{t.contact}</span><i className="plus"/>
+      </button>
+      <div id="contact-links" className="contact-dropdown" hidden={!open}><ContactActions/></div>
+    </div>
+  </header>;
 }

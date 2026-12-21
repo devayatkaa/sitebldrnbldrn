@@ -1,39 +1,28 @@
-import MobileHero from "./MobileHero";
+'use client';
+import { useLanguage } from './Language';
+import MobileHero from './MobileHero';
 
 export default function Hero() {
+  const { t } = useLanguage();
   return (
-    <>
-    <section className="hero hero-desktop relative overflow-hidden">
-      <div className="hero-composition relative z-10 mx-auto flex max-w-[1600px] flex-col items-center px-5 text-center">
-        <div aria-hidden="true" data-reveal="fade" data-reveal-delay="180" className="hero-backdrop pointer-events-none absolute inset-0 flex items-center justify-center select-none">
-          <span className="font-display font-[900] uppercase tracking-tighter text-white/[0.035]">EDIT</span>
-        </div>
-        <div className="hero-content relative z-10 flex w-full flex-col items-center">
-          <p data-reveal data-reveal-delay="60" className="hero-eyebrow mb-4 font-sans uppercase text-white/60">bladerunvfx — видеомонтаж</p>
-          <div className="hero-art">
-            <h1 data-reveal data-reveal-delay="130" className="hero-title font-display font-[900] uppercase tracking-tighter">МОУШН</h1>
-            <div data-reveal data-reveal-delay="220" className="hero-object relative mt-5 flex aspect-square items-center justify-center animate-float">
-              <div aria-hidden="true" className="absolute inset-4 rounded-full bg-emerald-200/10 blur-3xl" />
-              <img
-                src="https://pub-1da93a6fafd14fe684660a2ca5bc384a.r2.dev/bg-object.png"
-                alt="Bladerunner"
-                fetchPriority="high"
-                className="relative z-10 h-auto w-[92%] drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)]"
-              />
-            </div>
-          </div>
-          <div data-reveal data-reveal-delay="320" className="hero-caption flex flex-col items-center">
-            <div aria-hidden="true" className="hero-rule" />
-            <p className="hero-tagline font-display font-light text-white/80">собираю кадры в истории, которые хочется досмотреть</p>
-          </div>
-        </div>
-        <span aria-hidden="true" className="hero-star absolute left-[10%] top-[24%] md:left-[20%] md:top-[18%] text-white/30">✦</span>
-        <span aria-hidden="true" className="hero-star absolute right-[12%] top-[36%] md:right-[22%] md:top-[30%] text-sm text-white/20">✦</span>
-        <span aria-hidden="true" className="hero-star absolute bottom-[20%] left-[20%] md:bottom-[15%] md:left-[30%] text-white/20">✦</span>
-        <span aria-hidden="true" className="hero-star absolute bottom-[16%] right-[18%] md:bottom-[25%] md:right-[28%] text-sm text-white/25">✦</span>
+    <section className="poster hero mobile-hero" aria-label={t.intro}>
+      <div className="proof" aria-hidden="true"><i/><i/><i/><i/></div>
+      <p data-reveal className="hero-eyebrow mobile-hero-eyebrow mono">
+        <span className="desktop-byline">bladerunvfx — {t.editing}</span><MobileHero/>
+      </p>
+      <div className="mobile-hero-visual">
+        <svg className="engraving" aria-hidden="true" viewBox="0 0 1200 440" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth=".75">
+          {Array.from({ length: 32 }, (_, i) => (
+            <path key={i} d={`M0 ${280-i*3} C220 ${-290+i*20} 270 ${760-i*24} 600 220 C930 ${-320+i*24} 980 ${730-i*28} 1200 ${160+i*3}`}/>
+          ))}
+        </svg>
+        <h1 data-reveal className="hero-title mobile-motion-title">{t.motion}</h1>
+        <i className="spark" aria-hidden="true"/>
+        <div aria-hidden="true" data-reveal="fade" className="hero-backdrop mobile-edit-background">EDIT</div>
+      </div>
+      <div data-reveal className="mobile-hero-caption">
+        <p className="mobile-hero-tagline">{t.tagline}</p>
       </div>
     </section>
-    <MobileHero />
-    </>
   );
 }
