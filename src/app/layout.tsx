@@ -42,7 +42,17 @@ const accent1 = localFont({
 
 const fonts = [display0, display1, mono0, mono1, accent0, accent1].map(font => font.variable).join(' ');
 
-export const metadata = { title: 'bldrn case' };
+const basePath = process.env.__NEXT_ROUTER_BASEPATH ?? '';
+
+export const metadata = {
+  title: 'bldrn case',
+  icons: {
+    icon: [
+      { url: `${basePath}/favicon-32x32.png?v=2`, type: 'image/png', sizes: '32x32' },
+      { url: `${basePath}/favicon.svg?v=2`, type: 'image/svg+xml', sizes: 'any' },
+    ],
+  },
+};
 
 export const viewport: Viewport = {
   width: 'device-width', initialScale: 1, themeColor: '#070709',
