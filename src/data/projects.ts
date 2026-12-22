@@ -48,7 +48,7 @@ export const projects: Project[] = [
   },
   {
     id: '05',
-    title: 'b2b',
+    title: 'crypto',
     category: 'motion',
     videoUrl: 'https://pub-1da93a6fafd14fe684660a2ca5bc384a.r2.dev/altcoin.mp4',
     poster: '/posters/altcoin.webp',
